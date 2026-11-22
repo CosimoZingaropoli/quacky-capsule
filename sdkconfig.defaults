@@ -1,0 +1,42 @@
+# Opzioni di ESP-IDF diverse dai valori predefiniti. Dopo una modifica eliminare sdkconfig.capsule:
+# PlatformIO lo rigenera da questo file.
+
+# --- Flash e partizioni
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- Avvio rapido: dalla pressione della papera al bip deve passare meno di un secondo
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_BOOTLOADER_SKIP_VALIDATE_ON_POWER_ON=y
+# Un firmware nuovo che non arriva a dichiararsi sano viene scartato al riavvio successivo
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# --- Messaggi e comandi sulla USB nativa dell'ESP32-S3
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# --- Sistema
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# --- microSD: nomi 8.3 (predefinito), blocchi grandi per scrivere l'audio
+CONFIG_FATFS_VFS_FSTAT_BLKSIZE=4096
+
+# --- WiFi: solo client; le reti le conserva il firmware, non la libreria
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+CONFIG_ESP_WIFI_NVS_ENABLED=n
+
+# --- Bluetooth LE con NimBLE: solo periferica, una connessione, nessun abbinamento del sistema
+# (la protezione è nel protocollo, vedi components/qk_core/include/qk/link/session.h)
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_GATT_CLIENT=n
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=n
+CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247

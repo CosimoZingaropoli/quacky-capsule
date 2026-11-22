@@ -1,0 +1,13 @@
+{
+  "name": "quacky-link",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client con cui l'app parla con la Capsule Quacky via Bluetooth o USB",
+  "type": "module",
+  "main": "quacky-link.js",
+  "types": "quacky-link.d.ts",
+  "scripts": {
+    "test": "node --test \"prova/*.test.js\"",
+    "vettori": "node prova/genera-vettori.js"
+  }
+}

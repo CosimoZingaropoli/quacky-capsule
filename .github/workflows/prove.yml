@@ -1,0 +1,55 @@
+# Le prove a ogni push e a ogni richiesta: la logica sul PC, il client dell'app e la compilazione del
+# firmware vero, che viene allegato all'esecuzione (firmware.bin).
+
+name: Prove
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  logica:
+    name: Logica sul PC
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test/host/run.py
+
+  client:
+    name: Client dell'app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test --prefix client
+
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini', 'sdkconfig.defaults') }}
+      - run: pip install platformio
+      - run: pio run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            .pio/build/capsule/firmware.bin
+            .pio/build/capsule/bootloader.bin
+            .pio/build/capsule/partitions.bin

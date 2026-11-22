@@ -1,0 +1,19 @@
+# Ambiente Python locale con PlatformIO e il compilatore per le prove
+.venv/
+__pycache__/
+# Compilazione del firmware
+.pio/
+sdkconfig
+sdkconfig.capsule
+managed_components/
+# Prove sul PC
+test/host/_build/
+# Node (le prove del client non hanno dipendenze, ma per sicurezza)
+node_modules/
+# Editor e sistema
+.vscode/
+.DS_Store
+Thumbs.db
+# Segreti: mai nel repository
+.env
+.env.*

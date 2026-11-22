@@ -1,0 +1,29 @@
+idf_component_register(
+    SRCS
+        "app.cpp"
+        "ble.cpp"
+        "io.cpp"
+        "link.cpp"
+        "main.cpp"
+        "net.cpp"
+        "ota.cpp"
+        "platform.cpp"
+        "recorder.cpp"
+        "services.cpp"
+        "sync.cpp"
+        "wifi.cpp"
+    INCLUDE_DIRS "."
+    PRIV_REQUIRES
+        app_update
+        bt
+        esp_app_format
+        esp_driver_usb_serial_jtag
+        esp_event
+        esp_http_client
+        esp_netif
+        esp_timer
+        esp_wifi
+        mbedtls
+        nvs_flash
+        qk_board
+        qk_core)

@@ -1,0 +1,18 @@
+menu "Quacky"
+
+    config QK_USB_TRUSTED
+        bool "Console USB senza conferma col tasto (solo sviluppo)"
+        default n
+        help
+            Normalmente i comandi che cambiano la configurazione chiedono di premere la papera,
+            anche via USB: un caricatore pubblico manomesso non deve poter riconfigurare la
+            Capsule. Attivare solo su una scheda di sviluppo senza tasto.
+
+    config QK_ALLOW_HTTP
+        bool "Accetta un server in http (solo sviluppo)"
+        default n
+        help
+            Permette di collegare la Capsule a un server non cifrato, per esempio Supabase in
+            esecuzione sul proprio computer. Mai in un firmware da distribuire.
+
+endmenu
