@@ -185,7 +185,8 @@ Cosa non protegge, oggi:
 | Firmware e app fanno gli stessi calcoli | Una conversazione vera tra client e modello, registrata in `test/vettori/sessione.json`, rivissuta dal codice del firmware: ogni byte deve coincidere | Superata; alterando apposta l'ordine del sale, fallisce |
 | Il firmware intero | Compila senza errori né avvisi: 1,28 MB su 2,5 disponibili | Acceso il 26 novembre 2026 su una Capsule v1.1 |
 | Hardware, prima accensione (26 novembre 2026, con la USB collegata e senza microSD) | Diagnosi, segnali, note, `rete-aggiungi`, `collega-account`, invio | Memoria interna, microfono, orologio (regolato dal server), batteria letta, LED, cicalino, crittografia, WiFi (WPA3), server e invio: funzionano |
-| Hardware ancora da provare | — | **microSD**, accensione con la papera e spegnimento a batteria, tempo dal tasto al bip, risveglio a tempo, Bluetooth con l'app, avvisi dell'agenda, consumi |
+| A batteria (26 novembre 2026) | Cavo staccato, nota registrata dalla Capsule spenta | Bip in meno di un secondo, nota da 4,4 secondi al server dopo 12 secondi e nel diario dopo 25, con l'ora giusta; poi la Capsule si è spenta da sola |
+| Hardware ancora da provare | — | **microSD**, risveglio a tempo, Bluetooth con l'app, avvisi dell'agenda, consumi e autonomia |
 
 Le prove hanno già trovato un difetto vero: nella risposta al comando `info` il campo `id` compariva due volte (numero della richiesta e identificativo della Capsule) e l'app avrebbe perso la risposta. Ora l'identificativo si chiama `dispositivo`.
 
@@ -193,7 +194,7 @@ La prima accensione ne ha trovati altri due, tutti e due nell'invio e invisibili
 
 ## Prima accensione: cosa controllare
 
-In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio). Il 26 novembre 2026 sono stati fatti 1, 2 e 4 (nella memoria interna, senza microSD), 3, 7 e un invio vero con la USB collegata; restano 5, 6, 8 a batteria, 9, 10 e 11.
+In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio). Il 26 novembre 2026 sono stati fatti 1, 2 e 4 (nella memoria interna, senza microSD), 3, 5, 6, 7 e 8: restano 9, 10 e 11.
 
 1. **Si carica e parte.** `capsule.py info` risponde.
 2. **Diagnosi.** `capsule.py diagnosi` prova microSD (montaggio e scrittura), orologio, batteria, microfono e i tre vettori crittografici. Da guardare:
