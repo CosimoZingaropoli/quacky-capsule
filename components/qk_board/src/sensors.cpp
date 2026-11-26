@@ -1,4 +1,4 @@
-// Batteria (ADC), microfono PDM (I2S) e microSD (SPI + FAT).
+// Batteria (ADC), microfono PDM (I2S) e microSD (SPI + FAT), o in sua vece la memoria interna.
 #include "driver/i2s_pdm.h"
 #include "driver/sdspi_host.h"
 #include "driver/spi_common.h"
@@ -10,6 +10,7 @@
 #include "freertos/FreeRTOS.h"
 #include "qk_board/board.h"
 #include "sdmmc_cmd.h"
+#include "wear_levelling.h"
 
 namespace qk::board {
 
@@ -29,6 +30,63 @@ i2s_chan_handle_t g_mic = nullptr;
 sdmmc_card_t* g_card = nullptr;
 bool g_spi_ready = false;
 constexpr spi_host_device_t kSdHost = SPI2_HOST;
+
+// --- memoria interna, quando la microSD manca (partitions.csv)
+wl_handle_t g_internal = WL_INVALID_HANDLE;
+constexpr const char* kInternalLabel = "riserva";
+
+bool mount_sd() {
+  if (!g_spi_ready) {
+    spi_bus_config_t bus = {};
+    bus.mosi_io_num = pin::kSdMosi;
+    bus.miso_io_num = pin::kSdMiso;
+    bus.sclk_io_num = pin::kSdClk;
+    bus.quadwp_io_num = -1;
+    bus.quadhd_io_num = -1;
+    bus.max_transfer_sz = 4096;
+    if (spi_bus_initialize(kSdHost, &bus, SDSPI_DEFAULT_DMA) != ESP_OK) {
+      ESP_LOGE(TAG, "bus SPI non avviato");
+      return false;
+    }
+    g_spi_ready = true;
+  }
+  sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+  host.slot = kSdHost;
+  host.max_freq_khz = SDMMC_FREQ_DEFAULT;  // 20 MHz: lo reggono tutte le schede
+  sdspi_device_config_t slot = SDSPI_DEVICE_CONFIG_DEFAULT();
+  slot.host_id = kSdHost;
+  slot.gpio_cs = pin::kSdCs;
+
+  esp_vfs_fat_mount_config_t mount_cfg = {};
+  mount_cfg.format_if_mount_failed = false;  // mai formattare da soli: sulla scheda possono esserci note
+  mount_cfg.max_files = 4;
+  mount_cfg.allocation_unit_size = 16 * 1024;
+  const esp_err_t err = esp_vfs_fat_sdspi_mount(storage::kMountPoint, &host, &slot, &mount_cfg, &g_card);
+  if (err != ESP_OK) {
+    ESP_LOGW(TAG, "microSD non montata: %s", esp_err_to_name(err));
+    g_card = nullptr;
+    return false;
+  }
+  return true;
+}
+
+// FAT con livellamento dell'usura sulla partizione "riserva". La prima volta è vuota e va
+// formattata; dopo, un montaggio non riuscito vuol dire un file system rovinato, e ricominciare da
+// capo è l'unico modo di tornare a registrare.
+bool mount_internal() {
+  esp_vfs_fat_mount_config_t mount_cfg = {};
+  mount_cfg.format_if_mount_failed = true;
+  mount_cfg.max_files = 4;
+  mount_cfg.allocation_unit_size = CONFIG_WL_SECTOR_SIZE;
+  const esp_err_t err = esp_vfs_fat_spiflash_mount_rw_wl(storage::kMountPoint, kInternalLabel, &mount_cfg, &g_internal);
+  if (err != ESP_OK) {
+    ESP_LOGE(TAG, "memoria interna non montata: %s", esp_err_to_name(err));
+    g_internal = WL_INVALID_HANDLE;
+    return false;
+  }
+  ESP_LOGW(TAG, "niente microSD: le note vanno nella memoria interna");
+  return true;
+}
 }  // namespace
 
 // ------------------------------------------------------------------ batteria
@@ -129,51 +187,26 @@ size_t mic::read(int16_t* samples, size_t max_samples, uint32_t timeout_ms) {
 // ------------------------------------------------------------------ microSD
 
 bool storage::mount() {
-  if (g_card) return true;
-  if (!g_spi_ready) {
-    spi_bus_config_t bus = {};
-    bus.mosi_io_num = pin::kSdMosi;
-    bus.miso_io_num = pin::kSdMiso;
-    bus.sclk_io_num = pin::kSdClk;
-    bus.quadwp_io_num = -1;
-    bus.quadhd_io_num = -1;
-    bus.max_transfer_sz = 4096;
-    if (spi_bus_initialize(kSdHost, &bus, SDSPI_DEFAULT_DMA) != ESP_OK) {
-      ESP_LOGE(TAG, "bus SPI non avviato");
-      return false;
-    }
-    g_spi_ready = true;
-  }
-  sdmmc_host_t host = SDSPI_HOST_DEFAULT();
-  host.slot = kSdHost;
-  host.max_freq_khz = SDMMC_FREQ_DEFAULT;  // 20 MHz: lo reggono tutte le schede
-  sdspi_device_config_t slot = SDSPI_DEVICE_CONFIG_DEFAULT();
-  slot.host_id = kSdHost;
-  slot.gpio_cs = pin::kSdCs;
-
-  esp_vfs_fat_mount_config_t mount_cfg = {};
-  mount_cfg.format_if_mount_failed = false;  // mai formattare da soli: sulla scheda possono esserci note
-  mount_cfg.max_files = 4;
-  mount_cfg.allocation_unit_size = 16 * 1024;
-  const esp_err_t err = esp_vfs_fat_sdspi_mount(kMountPoint, &host, &slot, &mount_cfg, &g_card);
-  if (err != ESP_OK) {
-    ESP_LOGW(TAG, "microSD non montata: %s", esp_err_to_name(err));
-    g_card = nullptr;
-    return false;
-  }
-  return true;
+  if (g_card || g_internal != WL_INVALID_HANDLE) return true;
+  return mount_sd() || mount_internal();
 }
 
 void storage::unmount() {
-  if (!g_card) return;
-  esp_vfs_fat_sdcard_unmount(kMountPoint, g_card);
-  g_card = nullptr;
+  if (g_card) {
+    esp_vfs_fat_sdcard_unmount(kMountPoint, g_card);
+    g_card = nullptr;
+  } else if (g_internal != WL_INVALID_HANDLE) {
+    esp_vfs_fat_spiflash_unmount_rw_wl(kMountPoint, g_internal);
+    g_internal = WL_INVALID_HANDLE;
+  }
 }
 
-bool storage::mounted() { return g_card != nullptr; }
+bool storage::mounted() { return g_card != nullptr || g_internal != WL_INVALID_HANDLE; }
+
+bool storage::internal() { return g_card == nullptr && g_internal != WL_INVALID_HANDLE; }
 
 bool storage::info(uint64_t& total, uint64_t& free_bytes) {
-  if (!g_card) return false;
+  if (!storage::mounted()) return false;
   return esp_vfs_fat_info(kMountPoint, &total, &free_bytes) == ESP_OK;
 }
 

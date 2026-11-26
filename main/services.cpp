@@ -51,7 +51,9 @@ class RealServices : public link::Services {
     json::set(s.get(), "alimentazione", c.docked ? "usb" : "batteria");
 
     const bool sd = !c.recording && ensure_storage();
-    json::set(s.get(), "microsd", sd || board::storage::mounted());
+    const bool mounted = sd || board::storage::mounted();
+    json::set(s.get(), "microsd", mounted && !board::storage::internal());
+    if (mounted) json::set(s.get(), "memoria", board::storage::internal() ? "interna" : "microsd");
     if (sd) {
       uint64_t total = 0, free_bytes = 0;
       if (board::storage::info(total, free_bytes)) {
@@ -137,7 +139,8 @@ class RealServices : public link::Services {
       std::lock_guard<std::recursive_mutex> lock(c.state);
       sd_ok = ensure_storage();
     }
-    json::set(sd.get(), "montata", sd_ok);
+    json::set(sd.get(), "montata", sd_ok && !board::storage::internal());
+    if (sd_ok) json::set(sd.get(), "memoria", board::storage::internal() ? "interna" : "microsd");
     if (sd_ok) {
       uint64_t total = 0, free_bytes = 0;
       if (board::storage::info(total, free_bytes)) {

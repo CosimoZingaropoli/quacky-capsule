@@ -112,11 +112,17 @@ size_t read(int16_t* samples, size_t max_samples, uint32_t timeout_ms);
 }  // namespace mic
 
 // ------------------------------------------------------------------ microSD
+// Le note stanno sulla microSD. Se manca, nella memoria interna: la partizione "riserva", circa
+// 2,8 MB, cioè un minuto e mezzo di audio. La scelta si fa al montaggio: una microSD inserita con
+// la scheda accesa vale dal montaggio successivo, e le note rimaste nella memoria interna partono
+// solo quando la microSD non c'è.
 namespace storage {
 constexpr const char* kMountPoint = "/sd";
 bool mount();
 void unmount();
 bool mounted();
+// Vero se le note stanno nella memoria interna.
+bool internal();
 // Spazio totale e libero in byte.
 bool info(uint64_t& total, uint64_t& free_bytes);
 }  // namespace storage

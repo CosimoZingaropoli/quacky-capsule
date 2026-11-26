@@ -30,6 +30,10 @@ const char* TAG = "quacky";
 constexpr uint32_t kBootDelayMs = 250;
 // Il bip d'inizio non deve finire nella nota.
 constexpr uint32_t kBeepGuardMs = 110;
+// Spazio lasciato libero sotto una nota, per la sua scheda e per quelle delle altre: senza, una nota
+// che riempie la memoria fino all'ultimo byte non si potrebbe più salvare.
+constexpr uint64_t kStorageMarginBytes = 64 * 1024;
+constexpr uint64_t kAudioBytesPerSecond = uint64_t(board::mic::kSampleRate) * 2;
 // A batteria, senza attività per tutto questo tempo qualcosa si è bloccato: ci si spegne.
 constexpr uint32_t kDeadmanMs = 10 * 60 * 1000;
 // Finestra in cui l'app può collegarsi via Bluetooth dopo aver messo la Capsule in carica.
@@ -122,6 +126,25 @@ void record_once(uint32_t already_held_ms) {
     return;
   }
 
+  // Con la memoria interna (o una microSD quasi piena) la nota si ferma da sola prima che lo
+  // spazio finisca, e viene salvata come quando si arriva alla durata massima.
+  RecordingRules rules = settings.recording_rules();
+  uint64_t total = 0, free_bytes = 0;
+  if (board::storage::info(total, free_bytes)) {
+    const uint64_t usable = free_bytes > kStorageMarginBytes ? free_bytes - kStorageMarginBytes : 0;
+    const uint64_t by_space_ms = usable * 1000 / kAudioBytesPerSecond;
+    if (by_space_ms < rules.max_ms) rules.max_ms = uint32_t(by_space_ms);
+  }
+  if (rules.max_ms < rules.min_ms + 1000) {
+    ESP_LOGE(TAG, "memoria piena: %u KB liberi", unsigned(free_bytes / 1024));
+    c.signals.play(Signal::Error);
+    c.recorder.cool_down();
+    return;
+  }
+  if (board::storage::internal()) {
+    ESP_LOGI(TAG, "nota nella memoria interna: al massimo %u s", unsigned(rules.max_ms / 1000));
+  }
+
   NoteMeta meta;
   bool started;
   {
@@ -151,7 +174,7 @@ void record_once(uint32_t already_held_ms) {
     return;
   }
 
-  RecordingControl control(settings.recording_rules());
+  RecordingControl control(rules);
   control.begin(uptime_ms(), c.button.pressed());
   uint32_t seen_presses = c.button.press_count();
   RecordingControl::Decision decision = RecordingControl::Decision::Continue;

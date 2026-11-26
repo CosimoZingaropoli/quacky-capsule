@@ -130,6 +130,8 @@ La scheda si scrive prima dell'audio, e l'audio viene messo al sicuro ogni due s
 
 La microSD va formattata in FAT32. Il firmware non la formatta mai da solo: potrebbe contenere note.
 
+**Senza microSD.** Se la microSD manca o non si legge, le note vanno nella memoria interna: la partizione `riserva` di [partitions.csv](../partitions.csv), 2,9 MB con FAT e livellamento dell'usura, cioè circa un minuto e mezzo di audio in tutto. La prima volta il firmware la formatta da sé: è sua, non può contenere altro. La scelta si fa al montaggio, a ogni accensione: con una microSD inserita vale quella, e le note rimaste nella memoria interna partono solo quando la microSD non c'è. Ogni nota si ferma da sola quando lo spazio libero, tolti 64 KB per le schede delle note, sta per finire, e viene salvata come quando arriva alla durata massima; lo stesso vale per una microSD quasi piena. `stato` e `diagnosi` dicono dove stanno le note (`memoria`: `microsd` o `interna`). Provato il 26 novembre 2026: note da 2,4, 7,7 e 9,5 secondi senza campioni persi, anche se la memoria interna si scrive più lentamente della microSD.
+
 ### L'orologio
 
 L'orologio tiene l'ora in UTC e continua a contare a Capsule spenta. Viene regolato sull'ora del server a ogni contatto (o dall'app al collegamento), se sbaglia di almeno due secondi.
@@ -151,6 +153,8 @@ Una sessione: accendere il WiFi, cercare le reti, collegarsi alla più forte tra
 | 400, 409, 413, 415 | Nota tra gli scarti |
 
 Una nota nuova azzera le attese: si riprova subito. L'ESP32-S3 vede solo le reti a 2,4 GHz: l'hotspot del telefono va impostato così ("Massimizza compatibilità" su iPhone). Le reti nascoste e quelle con pagina di accesso (alberghi) non sono supportate.
+
+Due impostazioni di rete in [sdkconfig.defaults](../sdkconfig.defaults) vengono dalla prima accensione. **Certificati incrociati:** Supabase manda la catena WE1, GTS Root R4, GlobalSign Root CA, e l'ultima non è più tra le autorità di ESP-IDF; senza `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY` la verifica si fermava lì anche se GTS Root R4 c'è, e la Capsule non raggiungeva il server. **Segmenti piccoli:** con i segmenti TCP da 1440 byte le richieste piccole passavano ma l'audio restava fermo finché non scadeva l'attesa; con `CONFIG_LWIP_TCP_MSS=536` le note sono partite al primo colpo. lwIP non scopre da solo il pacchetto massimo della strada, e 536 byte li accetta ogni rete, anche l'hotspot del telefono.
 
 ## Sicurezza
 
@@ -177,16 +181,19 @@ Cosa non protegge, oggi:
 | Logica portabile: orari, WAV, filtro audio, gesti del tasto, coda delle note e recupero, regole d'invio, configurazione, pacchetti, sessione, comandi | 47 prove sul PC (`test/host/run.py`) | Tutte superate |
 | Client dell'app: pacchetti, sessione, conferma, chiave di legame, manomissioni, USB | 10 prove in Node contro un modello della Capsule (`npm test` in `client`), compresa quella che controlla che la copia nell'app sia identica | Tutte superate |
 | Sezione "La tua Capsule" nell'app | Percorso completo nel browser, nella dimostrazione, con una Capsule finta che risponde agli stessi comandi: collegamento, conferma con la papera, password sbagliata e giusta, collegamento al diario, prova, impostazioni | Tutto come previsto; mai provata con la Capsule vera |
-| Algoritmi crittografici uguali da entrambe le parti | Vettori noti (RFC 5869, NIST, RFC 5903) verificati con WebCrypto; gli stessi sono nella diagnosi della Capsule | Verificati lato app; lato Capsule alla prima accensione |
+| Algoritmi crittografici uguali da entrambe le parti | Vettori noti (RFC 5869, NIST, RFC 5903) verificati con WebCrypto; gli stessi sono nella diagnosi della Capsule | Verificati da entrambe le parti (diagnosi del 26 novembre 2026) |
 | Firmware e app fanno gli stessi calcoli | Una conversazione vera tra client e modello, registrata in `test/vettori/sessione.json`, rivissuta dal codice del firmware: ogni byte deve coincidere | Superata; alterando apposta l'ordine del sale, fallisce |
-| Il firmware intero | Compila senza errori né avvisi: 1,27 MB su 2,5 disponibili | Compilato, **mai eseguito** |
-| Tutto ciò che tocca l'hardware: alimentazione, microfono, microSD, orologio, LED, cicalino, WiFi, Bluetooth, consumi | — | **Da provare con la scheda** |
+| Il firmware intero | Compila senza errori né avvisi: 1,28 MB su 2,5 disponibili | Acceso il 26 novembre 2026 su una Capsule v1.1 |
+| Hardware, prima accensione (26 novembre 2026, con la USB collegata e senza microSD) | Diagnosi, segnali, note, `rete-aggiungi`, `collega-account`, invio | Memoria interna, microfono, orologio (regolato dal server), batteria letta, LED, cicalino, crittografia, WiFi (WPA3), server e invio: funzionano |
+| Hardware ancora da provare | — | **microSD**, accensione con la papera e spegnimento a batteria, tempo dal tasto al bip, risveglio a tempo, Bluetooth con l'app, avvisi dell'agenda, consumi |
 
 Le prove hanno già trovato un difetto vero: nella risposta al comando `info` il campo `id` compariva due volte (numero della richiesta e identificativo della Capsule) e l'app avrebbe perso la risposta. Ora l'identificativo si chiama `dispositivo`.
 
+La prima accensione ne ha trovati altri due, tutti e due nell'invio e invisibili senza la scheda: il certificato del server che la Capsule non riconosceva e i segmenti TCP troppo grandi (vedi [L'invio](#linvio)). Ha anche mostrato che il cicalino al volume "medio" è forte: sulla Capsule di prova è impostato su "basso" (`imposta volume=1`, o dall'app).
+
 ## Prima accensione: cosa controllare
 
-In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio).
+In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio). Il 26 novembre 2026 sono stati fatti 1, 2 e 4 (nella memoria interna, senza microSD), 3, 7 e un invio vero con la USB collegata; restano 5, 6, 8 a batteria, 9, 10 e 11.
 
 1. **Si carica e parte.** `capsule.py info` risponde.
 2. **Diagnosi.** `capsule.py diagnosi` prova microSD (montaggio e scrittura), orologio, batteria, microfono e i tre vettori crittografici. Da guardare:

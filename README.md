@@ -1,14 +1,14 @@
 # Quacky Capsule: il firmware
 
-Il programma della Capsule di [Quacky](https://quacky.eu), il diario di pasti e sintomi che si tiene a voce. La Capsule è un piccolo tasto a forma di papera da tenere in tasca o nello zaino: si tiene premuta finché fa bip, si racconta, si lascia. La nota resta sulla microSD e parte da sola verso il server appena la Capsule trova il WiFi di casa. L'app la configura via Bluetooth o con il cavo USB.
+Il programma della Capsule di [Quacky](https://quacky.eu), il diario di pasti e sintomi che si tiene a voce. La Capsule è un piccolo tasto a forma di papera da tenere in tasca o nello zaino: si tiene premuta finché fa bip, si racconta, si lascia. La nota resta sulla microSD (o, se manca, nella memoria interna) e parte da sola verso il server appena la Capsule trova il WiFi di casa. L'app la configura via Bluetooth o con il cavo USB.
 
 Gira su una [M5Stack Capsule](https://docs.m5stack.com/en/core/M5Capsule) v1.1 (ESP32-S3), con ESP-IDF 6.1 e PlatformIO.
 
-> **In English.** Firmware for the Quacky Capsule, a one-button voice recorder built on the M5Stack Capsule (ESP32-S3, ESP-IDF 6.1). It records voice notes to microSD, uploads them over WiFi to the Quacky server and is configured by the app over Bluetooth LE or USB with an encrypted, button-confirmed session. Code identifiers are in English; comments and docs are in Italian.
+> **In English.** Firmware for the Quacky Capsule, a one-button voice recorder built on the M5Stack Capsule (ESP32-S3, ESP-IDF 6.1). It records voice notes to microSD (or to internal flash when there is no card), uploads them over WiFi to the Quacky server and is configured by the app over Bluetooth LE or USB with an encrypted, button-confirmed session. Code identifiers are in English; comments and docs are in Italian.
 
 ## A che punto è
 
-Il firmware compila senza avvisi e supera tutte le prove sul PC (logica, protocollo, cifratura), ma **non è ancora stato provato a lungo su una Capsule vera**. Le cose da controllare alla prima accensione sono elencate in [docs/firmware.md](docs/firmware.md#prima-accensione-cosa-controllare). Segnalazioni e correzioni sono benvenute: vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+Il firmware compila senza avvisi e supera tutte le prove sul PC (logica, protocollo, cifratura). **La prima accensione su una Capsule vera è del 26 novembre 2026**: diagnosi, luce e cicalino, note registrate nella memoria interna, WiFi, collegamento all'account e invio delle note fino al diario funzionano. Restano da provare la batteria (accensione con la papera e spegnimento), il Bluetooth con l'app, il risveglio a tempo, gli avvisi dell'agenda e l'autonomia: l'elenco è in [docs/firmware.md](docs/firmware.md#prima-accensione-cosa-controllare). Segnalazioni e correzioni sono benvenute: vedi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Cosa fa
 
@@ -22,7 +22,7 @@ Il firmware compila senza avvisi e supera tutte le prove sul PC (logica, protoco
 | Metterla in carica | Per 10 minuti l'app può configurarla (LED azzurro che pulsa) |
 
 - **Quasi sempre spenta.** Si accende per la papera, per l'orologio (un invio da riprovare, il contatto giornaliero, un avviso dell'agenda) e quando è in carica; finito il lavoro si spegne da sola.
-- **Le note non si perdono.** WAV 16 kHz mono su microSD, scheda della nota scritta prima dell'audio, audio messo al sicuro ogni due secondi e recuperato se la corrente manca a metà. Si cancella solo dopo la conferma del server, con lo stesso identificativo a ogni tentativo.
+- **Le note non si perdono.** WAV 16 kHz mono su microSD (senza, nella memoria interna: circa un minuto e mezzo di audio), scheda della nota scritta prima dell'audio, audio messo al sicuro ogni due secondi e recuperato se la corrente manca a metà. Si cancella solo dopo la conferma del server, con lo stesso identificativo a ogni tentativo.
 - **Invio da sola.** Fino a cinque reti WiFi a 2,4 GHz; se non ne trova, riprova dopo 2, 5, 10, 20 e poi ogni 30 minuti.
 - **Configurazione protetta.** Bluetooth solo in carica, sessione cifrata (ECDH P-256, HKDF-SHA256, AES-256-GCM) e la papera da premere per ogni modifica, anche via USB. Password del WiFi e token entrano e non escono più.
 - **Avvisi dell'agenda.** Se la persona lo chiede, la Capsule suona i promemoria all'ora giusta.
@@ -32,7 +32,8 @@ Tutti i dettagli, le scelte e le ragioni sono in [docs/firmware.md](docs/firmwar
 
 ## Cosa serve
 
-- Una **M5Stack Capsule v1.1** (quella con lo StampS3A) e una **microSD** formattata in FAT32. Niente saldature: è tutto già sulla scheda.
+- Una **M5Stack Capsule v1.1** (quella con lo StampS3A). Niente saldature: è tutto già sulla scheda.
+- Meglio con una **microSD** formattata in FAT32 (fino a 32 GB lo è già). Senza, le note vanno nella memoria interna, che tiene circa un minuto e mezzo di audio in tutto: ogni nota si ferma da sola quando lo spazio sta per finire, e lo spazio si libera appena le note partono.
 - Un cavo **USB-C che trasporti dati**, non solo ricarica.
 - **Python** 3.10 o più recente.
 - **Node** 22 o più recente, solo per le prove del client dell'app.
@@ -58,7 +59,7 @@ pio run
 
 Il risultato è `.pio/build/capsule/firmware.bin`. Se `pio` non parte, `python -m platformio run` fa lo stesso. Le versioni di piattaforma e framework sono fissate in [platformio.ini](platformio.ini); le opzioni di ESP-IDF in [sdkconfig.defaults](sdkconfig.defaults) (dopo averle cambiate va eliminato `sdkconfig.capsule`, che PlatformIO rigenera). La struttura è quella standard di ESP-IDF, quindi anche `idf.py build` dovrebbe funzionare, ma finora è stato compilato solo con PlatformIO.
 
-Caricare, la prima volta con la Capsule **fuori dalla scocca** e la microSD inserita:
+Caricare, la prima volta con la Capsule **fuori dalla scocca** (la microSD, se c'è, inserita):
 
 ```bash
 pio run -t upload
@@ -121,7 +122,10 @@ La Capsule parla con il server con due sole chiamate HTTPS (inviare una nota, co
 |---|---|
 | `Nessuna Capsule trovata` | Il cavo è di sola ricarica, oppure la Capsule non è partita: `capsule.py porte` elenca ciò che il computer vede |
 | La Capsule non risponde ai comandi | `capsule.py registro` mostra i messaggi del firmware: staccare e ricollegare il cavo per vedere l'avvio |
-| Tre bip e LED arancione quando si preme | microSD assente, non FAT32 o piena: `capsule.py diagnosi` |
+| Tre bip e LED arancione quando si preme | Memoria piena (microSD o memoria interna) o microSD non in FAT32: `capsule.py stato` dice quale memoria usa (`memoria`) e quanto spazio resta |
+| Un comando chiede la papera e il LED non lampeggia più | Sono passati i 30 secondi: rilanciare il comando e dare un **tocco breve** (tenerla premuta fa partire una nota) |
+| `prova` risponde `ESP_ERR_HTTP_CONNECT` e il registro dice "No matching trusted root certificate" | Il certificato del server non si chiude su un'autorità del pacchetto di ESP-IDF: serve `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY`, già in [sdkconfig.defaults](sdkconfig.defaults) |
+| Il server risponde ma le note restano in coda con "invio interrotto" | Pacchetti troppo grandi per la rete: `CONFIG_LWIP_TCP_MSS`, 536 in [sdkconfig.defaults](sdkconfig.defaults) |
 | LED viola dopo la nota | Non è collegata a un account, o il collegamento è stato revocato |
 | La nota non arriva | `capsule.py stato`: `invio.errore` dice perché; `capsule.py prova` rifà il percorso |
 | Il microfono risulta muto | `capsule.py imposta microfono_sinistro=1`, poi di nuovo `diagnosi` |

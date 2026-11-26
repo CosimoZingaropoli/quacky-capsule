@@ -189,7 +189,7 @@ Errori comuni a tutti: `richiesta_non_valida`, `comando_sconosciuto`, `non_autor
 {
   "dispositivo": "A1B2C3D4", "fw": "0.1.0", "attiva_da_s": 42,
   "batteria_mv": 3987, "batteria_pct": 78, "alimentazione": "usb",
-  "microsd": true, "spazio_totale_mb": 29500, "spazio_libero_mb": 29480,
+  "microsd": true, "memoria": "microsd", "spazio_totale_mb": 29500, "spazio_libero_mb": 29480,
   "note_in_attesa": 2, "note_scartate": 0,
   "ora": "2026-11-13T12:34:56Z", "ora_valida": true,
   "configurata": true, "collegata": true, "reti": 2,
@@ -199,7 +199,7 @@ Errori comuni a tutti: `richiesta_non_valida`, `comando_sconosciuto`, `non_autor
 }
 ```
 
-`invio.ricollega` vero vuol dire che il server ha rifiutato il token: l'app deve rifare `collega`. `invio.errore` e `invio.pausa_fino` compaiono quando c'è qualcosa da dire.
+`memoria` dice dove stanno le note: `microsd`, oppure `interna` quando la microSD manca (allora `microsd` è falso e lo spazio è di circa 2 MB). `invio.ricollega` vero vuol dire che il server ha rifiutato il token: l'app deve rifare `collega`. `invio.errore` e `invio.pausa_fino` compaiono quando c'è qualcosa da dire.
 
 ### Avvisi spontanei
 

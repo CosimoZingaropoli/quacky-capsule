@@ -147,6 +147,8 @@ export interface Stato {
   batteria_pct: number | null
   alimentazione: 'usb' | 'batteria'
   microsd: boolean
+  // Dove stanno le note: sulla microSD o, se manca, nella memoria interna (un minuto e mezzo di audio).
+  memoria?: 'microsd' | 'interna'
   spazio_totale_mb?: number
   spazio_libero_mb?: number
   note_in_attesa?: number
@@ -180,7 +182,7 @@ export interface Diagnosi {
   batteria_mv: number
   batteria_ok: boolean
   orologio: { risponde: boolean; regolato: boolean; ora: string }
-  microsd?: { montata: boolean; totale_mb?: number; libero_mb?: number; scrittura?: boolean; note_in_attesa?: number; note_scartate?: number }
+  microsd?: { montata: boolean; memoria?: 'microsd' | 'interna'; totale_mb?: number; libero_mb?: number; scrittura?: boolean; note_in_attesa?: number; note_scartate?: number }
   microfono?: { risponde: boolean; livello?: number; picco?: number; sembra_muto?: boolean }
   crittografia?: { hkdf: boolean; aes_gcm: boolean; ecdh: boolean }
   nota?: string

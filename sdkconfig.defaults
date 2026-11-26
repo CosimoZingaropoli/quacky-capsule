@@ -40,3 +40,16 @@ CONFIG_BT_NIMBLE_SECURITY_ENABLE=n
 CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
 CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
+
+# Supabase manda la catena WE1 → GTS Root R4 → GlobalSign Root CA, e quest'ultima non è più tra le
+# autorità di ESP-IDF: senza questa opzione la verifica si ferma lì, anche se GTS Root R4 c'è.
+# Con l'opzione la catena si chiude sul primo certificato che è nel pacchetto (circa 700 byte in più).
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+
+# Segmenti TCP piccoli. Alla prima accensione (26 novembre 2026, router Vodafone, WPA3) le richieste
+# piccole passavano ma l'audio no: con segmenti da 1440 byte l'invio restava fermo finché non
+# scadeva, con 536 le note sono partite al primo colpo. lwIP non scopre da solo il pacchetto massimo
+# della strada (niente PMTU discovery), e reti come l'hotspot del telefono ne hanno spesso uno più
+# piccolo del solito: 536 è il valore che ogni rete deve accettare. Per una nota di qualche centinaio
+# di KB il costo è trascurabile.
+CONFIG_LWIP_TCP_MSS=536
