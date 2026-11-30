@@ -108,9 +108,9 @@ python strumenti/capsule.py prova
 
 ## Collegarla all'app
 
-Lo stesso si fa dall'app di Quacky, nella sezione **Profilo, La tua Capsule**: con la Capsule in carica (luce azzurra che pulsa) si sceglie "Quacky" nell'elenco del telefono, si preme la papera quando la luce lampeggia di bianco, si aggiunge il WiFi e la si collega al diario. Oggi funziona dall'app web con Chrome su Android o sul computer (Web Bluetooth o Web Serial); su iPhone servirà l'app nativa.
+Lo stesso si fa dall'app di Quacky, nella sezione **Profilo, La tua Capsule**: con la Capsule in carica (luce azzurra che pulsa) si sceglie "Quacky-XXXX" nell'elenco delle Capsule vicine, si preme la papera quando la luce lampeggia di bianco, si aggiunge il WiFi e la si collega al diario. Funziona dall'app installata su Android e iPhone, con il Bluetooth del telefono, e dall'app web con Chrome su Android o sul computer (Web Bluetooth o Web Serial). Con l'app installata e un telefono vero non è ancora stato provato.
 
-Il client che l'app usa è in [client/quacky-link.js](client/quacky-link.js): un file senza dipendenze, con i tipi, riusabile in qualunque app web.
+Il client che l'app usa è in [client/quacky-link.js](client/quacky-link.js): un file senza dipendenze, con i tipi, riusabile in qualunque app web; in un'app nativa basta un trasporto Bluetooth con la stessa forma, come spiega il [protocollo](docs/protocollo.md#per-chi-scrive-lapp).
 
 ## Usare un proprio server
 

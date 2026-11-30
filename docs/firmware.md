@@ -208,7 +208,7 @@ In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](.
 7. **Rete e server.** `rete-aggiungi`, `collega-account`, `prova`: WiFi e server devono rispondere `ok`.
 8. **Invio vero.** Registrare una nota a batteria: entro un minuto deve comparire nel diario, con l'ora giusta.
 9. **Risveglio a tempo.** Registrare una nota con il WiFi spento, riaccenderlo: deve arrivare da sola entro una decina di minuti, senza toccare la Capsule.
-10. **Bluetooth.** Dalla pagina dell'app, con Chrome su Android: collegamento, conferma con la papera, elenco delle reti.
+10. **Bluetooth.** Dall'app installata su Android e su iPhone, o con Chrome su Android: permesso del Bluetooth, elenco con "Quacky-XXXX", conferma con la papera, seconda volta senza papera, elenco delle reti (il messaggio più lungo), collegamento al diario, Capsule staccata dal cavo mentre è collegata.
 11. **Con la scocca.** Ripetere il punto 4 dentro la scocca: se la voce è ovattata, vanno allargati i fori (vedi [scocca/README.md](../scocca/README.md)).
 
 Ancora da misurare: l'autonomia reale. La stima è di 10–15 mAh al giorno con una decina di note (registrazione circa 0,5 mAh a nota, invio 0,3–0,5 mAh, riposo meno di 1 mAh al giorno), cioè due o tre settimane con 250 mAh. È un conto fatto sui dati di targa, non una misura.
@@ -219,7 +219,7 @@ Ancora da misurare: l'autonomia reale. La stima è di 10–15 mAh al giorno con 
 |---|---|---|
 | Prima accensione e correzioni | Nulla di ciò che tocca l'hardware è provato | Elenco qui sopra |
 | Provare gli avvisi dell'agenda sulla scheda | Scritti il 22 novembre 2026, provati solo sul PC | Un impegno tra dieci minuti con "Sulla Capsule" acceso, un contatto, poi la Capsule spenta a batteria: deve svegliarsi e suonare. Valutare un contatto più frequente quando ci sono avvisi |
-| Provare la sezione "La tua Capsule" con la scheda vera | Scritta il 14 novembre, provata solo con la Capsule finta | Via Bluetooth da Chrome su Android, e via cavo dal computer |
+| Provare la sezione "La tua Capsule" con la scheda vera | Scritta il 14 novembre, provata solo con la Capsule finta; il Bluetooth dell'app installata, del 26 novembre, solo con un plugin finto | Dall'app installata su Android e iPhone, da Chrome su Android, e via cavo dal computer |
 | Pagina per caricare il firmware dal browser | Chi riceve una Capsule non deve installare PlatformIO | ESP Web Tools, con i file di una release |
 | Doppia pressione = "sintomo adesso" | Segnare l'ora quando non si può parlare | Il gesto c'è già (una nota fermata subito oggi è annullata); manca decidere come l'app lo mostra |
 | Fermarsi da sola dopo un lungo silenzio | Una nota dimenticata accesa dura 5 minuti | Serve tarare la soglia sul microfono vero |
