@@ -130,7 +130,7 @@ La scheda si scrive prima dell'audio, e l'audio viene messo al sicuro ogni due s
 
 La microSD va formattata in FAT32. Il firmware non la formatta mai da solo: potrebbe contenere note.
 
-**Senza microSD.** Se la microSD manca o non si legge, le note vanno nella memoria interna: la partizione `riserva` di [partitions.csv](../partitions.csv), 2,9 MB con FAT e livellamento dell'usura, cioè circa un minuto e mezzo di audio in tutto. La prima volta il firmware la formatta da sé: è sua, non può contenere altro. La scelta si fa al montaggio, a ogni accensione: con una microSD inserita vale quella, e le note rimaste nella memoria interna partono solo quando la microSD non c'è. Ogni nota si ferma da sola quando lo spazio libero, tolti 64 KB per le schede delle note, sta per finire, e viene salvata come quando arriva alla durata massima; lo stesso vale per una microSD quasi piena. `stato` e `diagnosi` dicono dove stanno le note (`memoria`: `microsd` o `interna`). Provato il 26 novembre 2026: note da 2,4, 7,7 e 9,5 secondi senza campioni persi, anche se la memoria interna si scrive più lentamente della microSD.
+**Senza microSD.** Se la microSD manca o non si legge, le note vanno nella memoria interna: la partizione `riserva` di [partitions.csv](../partitions.csv), 2,9 MB con FAT e livellamento dell'usura, cioè circa un minuto e mezzo di audio in tutto. La prima volta il firmware la formatta da sé: è sua, non può contenere altro. La scelta si fa al montaggio, a ogni accensione: con una microSD inserita vale quella, e le note rimaste nella memoria interna partono solo quando la microSD non c'è. Ogni nota si ferma da sola quando lo spazio libero, tolti 64 KB per le schede delle note, sta per finire, e viene salvata come quando arriva alla durata massima; lo stesso vale per una microSD quasi piena. `stato` e `diagnosi` dicono dove stanno le note (`memoria`: `microsd` o `interna`). Provato il 26 novembre 2026: note da 2,4, 7,7 e 9,5 secondi senza campioni persi, anche se la memoria interna si scrive più lentamente della microSD. Con la microSD (32 GB, 1° dicembre 2026) lo stesso: nessun campione perso.
 
 ### L'orologio
 
@@ -186,7 +186,8 @@ Cosa non protegge, oggi:
 | Il firmware intero | Compila senza errori né avvisi: 1,28 MB su 2,5 disponibili | Acceso il 26 novembre 2026 su una Capsule v1.1 |
 | Hardware, prima accensione (26 novembre 2026, con la USB collegata e senza microSD) | Diagnosi, segnali, note, `rete-aggiungi`, `collega-account`, invio | Memoria interna, microfono, orologio (regolato dal server), batteria letta, LED, cicalino, crittografia, WiFi (WPA3), server e invio: funzionano |
 | A batteria (26 novembre 2026) | Cavo staccato, nota registrata dalla Capsule spenta | Bip in meno di un secondo, nota da 4,4 secondi al server dopo 12 secondi e nel diario dopo 25, con l'ora giusta; poi la Capsule si è spenta da sola |
-| Hardware ancora da provare | — | **microSD**, risveglio a tempo, Bluetooth con l'app, avvisi dell'agenda, consumi e autonomia |
+| microSD (1° dicembre 2026) | microSD da 32 GB in FAT32, `diagnosi`, due note con la USB collegata | Montata e scritta al primo colpo, `memoria: microsd`; note da 2,2 e 12,4 secondi senza campioni persi, al server in una quindicina di secondi e nel diario, trascritte bene |
+| Hardware ancora da provare | — | Risveglio a tempo, Bluetooth con l'app, avvisi dell'agenda, consumi e autonomia |
 
 Le prove hanno già trovato un difetto vero: nella risposta al comando `info` il campo `id` compariva due volte (numero della richiesta e identificativo della Capsule) e l'app avrebbe perso la risposta. Ora l'identificativo si chiama `dispositivo`.
 
@@ -194,7 +195,7 @@ La prima accensione ne ha trovati altri due, tutti e due nell'invio e invisibili
 
 ## Prima accensione: cosa controllare
 
-In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio). Il 26 novembre 2026 sono stati fatti 1, 2 e 4 (nella memoria interna, senza microSD), 3, 5, 6, 7 e 8: restano 9, 10 e 11.
+In ordine, con la Capsule collegata al computer. I comandi sono in [README.md](../README.md#messa-in-servizio). Il 26 novembre 2026 sono stati fatti 1, 2 e 4 (nella memoria interna, senza microSD), 3, 5, 6, 7 e 8; il 1° dicembre 2026 di nuovo 2 e 4 con una microSD da 32 GB. Restano 9, 10 e 11.
 
 1. **Si carica e parte.** `capsule.py info` risponde.
 2. **Diagnosi.** `capsule.py diagnosi` prova microSD (montaggio e scrittura), orologio, batteria, microfono e i tre vettori crittografici. Da guardare:
@@ -223,7 +224,6 @@ Ancora da misurare: l'autonomia reale. La stima è di 10–15 mAh al giorno con 
 | Pagina per caricare il firmware dal browser | Chi riceve una Capsule non deve installare PlatformIO | ESP Web Tools, con i file di una release |
 | Doppia pressione = "sintomo adesso" | Segnare l'ora quando non si può parlare | Il gesto c'è già (una nota fermata subito oggi è annullata); manca decidere come l'app lo mostra |
 | Fermarsi da sola dopo un lungo silenzio | Una nota dimenticata accesa dura 5 minuti | Serve tarare la soglia sul microfono vero |
-| Note senza microSD | Se la scheda manca o si guasta oggi non si registra | La partizione `riserva` (2,9 MB, circa 90 secondi di audio) è già prevista |
 | Audio compresso (Opus) | File dieci volte più piccoli: invio più rapido, meno batteria | |
 | Note al telefono via Bluetooth | Arrivano anche fuori casa | Richiede l'app nativa in secondo piano |
 | Cifratura delle note sulla microSD e della memoria | Capsule smarrita | La seconda è irreversibile |

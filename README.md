@@ -8,7 +8,7 @@ Gira su una [M5Stack Capsule](https://docs.m5stack.com/en/core/M5Capsule) v1.1 (
 
 ## A che punto è
 
-Il firmware compila senza avvisi e supera tutte le prove sul PC (logica, protocollo, cifratura). **La prima accensione su una Capsule vera è del 26 novembre 2026**: diagnosi, luce e cicalino, note registrate nella memoria interna, WiFi, collegamento all'account e invio delle note fino al diario funzionano, anche a batteria: accesa dalla papera, la nota arriva al server in una dozzina di secondi e poi la Capsule si spegne da sola. Restano da provare il Bluetooth con l'app, il risveglio a tempo, gli avvisi dell'agenda e l'autonomia: l'elenco è in [docs/firmware.md](docs/firmware.md#prima-accensione-cosa-controllare). Segnalazioni e correzioni sono benvenute: vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+Il firmware compila senza avvisi e supera tutte le prove sul PC (logica, protocollo, cifratura). **La prima accensione su una Capsule vera è del 26 novembre 2026**: diagnosi, luce e cicalino, note registrate nella memoria interna e (dal 1° dicembre) sulla microSD, WiFi, collegamento all'account e invio delle note fino al diario funzionano, anche a batteria: accesa dalla papera, la nota arriva al server in una dozzina di secondi e poi la Capsule si spegne da sola. Restano da provare il Bluetooth con l'app, il risveglio a tempo, gli avvisi dell'agenda e l'autonomia: l'elenco è in [docs/firmware.md](docs/firmware.md#prima-accensione-cosa-controllare). Segnalazioni e correzioni sono benvenute: vedi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Cosa fa
 
